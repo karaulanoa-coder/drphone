@@ -1,0 +1,28 @@
+name: Публикация следующей статьи
+
+on:
+  schedule:
+    - cron: "0 7 * * 6"   # по субботам, 10:00 по Москве (07:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Опубликовать следующую статью из очереди
+        run: python3 scripts/publish_next.py
+      - name: Закоммитить и отправить
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Блог: плановая публикация статьи"
+            git push
+          else
+            echo "Очередь пуста, коммитить нечего"
+          fi
